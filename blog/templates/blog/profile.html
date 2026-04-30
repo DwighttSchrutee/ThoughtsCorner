@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }}'s Profile — Thoughts Corner{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+  <!-- ══════════════ PROFILE CARD ══════════════════════════════════════════ -->
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-8">
+    <!-- Banner -->
+    <div class="h-28 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500"></div>
+
+    <div class="px-8 pb-8">
+      <!-- Avatar + name -->
+      <div class="flex flex-col sm:flex-row sm:items-end gap-4 -mt-10 mb-6">
+        <div class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-purple-600 rounded-2xl border-4 border-white shadow-md flex items-center justify-center text-white text-3xl font-extrabold">
+          {{ profile_user.username|first|upper }}
+        </div>
+        <div class="sm:mb-1">
+          <h1 class="text-2xl font-extrabold text-gray-900">{{ profile_user.username }}</h1>
+          {% if profile_user.get_full_name %}
+            <p class="text-gray-400 text-sm">{{ profile_user.get_full_name }}</p>
+          {% endif %}
+          <p class="text-gray-400 text-xs mt-1">
+            Member since {{ profile_user.date_joined|date:"F Y" }}
+          </p>
+        </div>
+        {% if user == profile_user %}
+          <div class="sm:ml-auto sm:mb-1">
+            <a href="{% url 'blog:post_create' %}"
+               class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">
+              ✏️ Write a Post
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-indigo-50 rounded-xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-indigo-600">{{ posts|length }}</p>
+          <p class="text-xs font-medium text-gray-500 mt-1">Posts</p>
+        </div>
+        <div class="bg-red-50 rounded-xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-red-500">{{ total_likes }}</p>
+          <p class="text-xs font-medium text-gray-500 mt-1">Likes Received</p>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-emerald-600">{{ total_comments }}</p>
+          <p class="text-xs font-medium text-gray-500 mt-1">Comments on Posts</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ POSTS LIST ════════════════════════════════════════════ -->
+  <div>
+    <h2 class="text-xl font-bold text-gray-800 mb-5">
+      Posts by <span class="text-indigo-600">{{ profile_user.username }}</span>
+    </h2>
+
+    {% if posts %}
+      <div class="space-y-4">
+        {% for post in posts %}
+          <article class="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+            <div class="flex">
+              <!-- Left accent bar -->
+              <div class="w-1.5 flex-shrink-0 bg-gradient-to-b from-indigo-500 to-purple-500 rounded-l-2xl"></div>
+
+              <div class="p-6 flex-1 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-start gap-2 mb-2">
+                  <h3 class="text-base font-bold text-gray-900 flex-1">
+                    <a href="{% url 'blog:post_detail' post.pk %}"
+                       class="hover:text-indigo-600 transition-colors group-hover:text-indigo-600">
+                      {{ post.title }}
+                    </a>
+                  </h3>
+                  <time class="text-xs text-gray-400 flex-shrink-0 sm:mt-1">
+                    {{ post.created_at|date:"M j, Y" }}
+                  </time>
+                </div>
+                <p class="text-gray-500 text-sm leading-relaxed mb-4">
+                  {{ post.content|truncatewords:22 }}
+                </p>
+                <div class="flex flex-wrap items-center gap-4 text-xs">
+                  <span class="flex items-center gap-1 text-gray-400">
+                    ❤️ <span class="font-semibold text-gray-600">{{ post.like_count }}</span>
+                  </span>
+                  <span class="flex items-center gap-1 text-gray-400">
+                    💬 <span class="font-semibold text-gray-600">{{ post.comment_count }}</span>
+                  </span>
+                  <a href="{% url 'blog:post_detail' post.pk %}"
+                     class="ml-auto text-indigo-600 font-semibold hover:text-indigo-800 transition-colors">
+                    Read →
+                  </a>
+                  {% if user == profile_user %}
+                    <a href="{% url 'blog:post_edit' post.pk %}"
+                       class="text-gray-400 hover:text-indigo-600 transition-colors">Edit</a>
+                    <a href="{% url 'blog:post_delete' post.pk %}"
+                       class="text-gray-400 hover:text-red-500 transition-colors">Delete</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-gray-100 text-center">
+        <div class="text-4xl mb-4">✍️</div>
+        <p class="text-gray-500 font-semibold mb-2">No posts yet.</p>
+        {% if user == profile_user %}
+          <p class="text-gray-400 text-sm mb-5">Your ideas deserve to be heard. Start writing!</p>
+          <a href="{% url 'blog:post_create' %}"
+             class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 text-sm transition-colors">
+            ✏️ Write your first post
+          </a>
+        {% else %}
+          <p class="text-gray-400 text-sm">{{ profile_user.username }} hasn't written anything yet.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

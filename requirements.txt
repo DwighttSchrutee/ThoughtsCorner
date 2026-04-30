@@ -1,0 +1,20 @@
+Django==6.0.4
+asgiref==3.11.1
+sqlparse==0.5.5
+tzdata==2026.2
+
+# Production server
+gunicorn==25.3.0
+packaging==26.2
+
+# Static files
+whitenoise==6.12.0
+
+# Env variable management
+python-decouple==3.8
+
+# Database URL parser
+dj-database-url==3.1.2
+
+# Image support
+Pillow
